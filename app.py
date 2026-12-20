@@ -36,7 +36,7 @@ with st.sidebar:
     groups = sorted(reviews.nhom_quan.unique())
     pick = st.multiselect("Nhóm quán", groups, default=groups)
     y0, y1 = int(reviews.year.min()), int(reviews.year.max())
-    years = st.slider("Năm đăng review", y0, y1, (2022, y1))
+    years = st.slider("Năm đăng review", y0, y1, (y0, y1))
     st.caption("Bộ lọc chỉ áp dụng cho các tab xem dữ liệu review. Mô hình (odds ratio, so sánh mô hình) tính trên toàn bộ dữ liệu.")
 
 df = reviews[reviews.nhom_quan.isin(pick) & reviews.year.between(*years)]
