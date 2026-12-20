@@ -1,0 +1,13 @@
+﻿feature,OR,CI_low,CI_high,p,n_feature,khia_canh,huong
+SP_neg,1.0441,0.3798,2.8703,0.9333,33,Không gian/View,che
+SP_pos,0.2249,0.142,0.3563,0.0,1012,Không gian/View,khen
+ST_neg,45.6693,26.5457,78.5695,0.0,145,Thái độ nhân viên,che
+ST_pos,0.0858,0.0264,0.2788,0.0,540,Thái độ nhân viên,khen
+SPD_neg,5.6622,2.956,10.8459,0.0,69,Tốc độ phục vụ,che
+SPD_pos,1.1079,0.2468,4.9727,0.8936,67,Tốc độ phục vụ,khen
+DR_neg,7.3525,3.9006,13.8594,0.0,72,Đồ uống/đồ ăn,che
+DR_pos,0.2118,0.1238,0.3623,0.0,867,Đồ uống/đồ ăn,khen
+PR_neg,14.7366,5.6817,38.2222,0.0,36,Giá cả,che
+PR_pos,0.1748,0.0481,0.6355,0.0081,214,Giá cả,khen
+HY_neg,4.1568,1.5399,11.2211,0.0049,35,Vệ sinh/CSVC,che
+HY_pos,0.5844,0.1614,2.1157,0.4132,95,Vệ sinh/CSVC,khen

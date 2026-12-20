@@ -1,0 +1,5 @@
+﻿model,AUC,AUC_sd,PR_AUC,PR_sd,Brier,mo_ta
+M0,0.485,0.001,0.115,0.001,0.105,Baseline: ty le nen
+M1,0.918,0.001,0.69,0.004,0.055,Chi 12 bien khia canh (khen/che)
+M2,0.933,0.004,0.794,0.009,0.051,TF-IDF 1-2 gram
+M3,0.945,0.001,0.79,0.001,0.047,TF-IDF + khia canh
