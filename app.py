@@ -102,7 +102,7 @@ with tabs[1]:
     t = pd.DataFrame(rows)
     long = t.melt(id_vars=["Khía cạnh", "Số review nhắc"], value_vars=["Khen", "Chê"], var_name="Loại", value_name="% review")
     ch = alt.Chart(long).mark_bar().encode(
-        y=alt.Y("Khía cạnh:N", sort="-x", title=None), x=alt.X("% review:Q", title="% review có nhắc"),
+        y=alt.Y("Khía cạnh:N", sort="-x", title=None, axis=alt.Axis(labelLimit=300)), x=alt.X("% review:Q", title="% review có nhắc"),
         yOffset="Loại:N", color=alt.Color("Loại:N", scale=alt.Scale(domain=["Khen", "Chê"], range=[BLUE, RED]), legend=alt.Legend(orient="bottom", title=None)),
         tooltip=["Khía cạnh", "Loại", alt.Tooltip("% review:Q", format=".1f"), "Số review nhắc"])
     with st.container(border=True):
@@ -117,7 +117,7 @@ with tabs[1]:
         cmp = pd.DataFrame([{"Khía cạnh": ASPECT[a], "Nhóm": g, "% review chê": rate(s, a, -1)}
                             for a in MAIN for g, s in (("Review 1–2 sao", lo), ("Review 3–5 sao", hi))])
         ch2 = alt.Chart(cmp).mark_bar().encode(
-            y=alt.Y("Khía cạnh:N", sort="-x", title=None), x=alt.X("% review chê:Q"), yOffset="Nhóm:N",
+            y=alt.Y("Khía cạnh:N", sort="-x", title=None, axis=alt.Axis(labelLimit=300)), x=alt.X("% review chê:Q"), yOffset="Nhóm:N",
             color=alt.Color("Nhóm:N", scale=alt.Scale(domain=["Review 1–2 sao", "Review 3–5 sao"], range=[RED, GREY]), legend=alt.Legend(orient="bottom", title=None)),
             tooltip=["Khía cạnh", "Nhóm", alt.Tooltip("% review chê:Q", format=".1f")])
         with st.container(border=True):
@@ -140,7 +140,7 @@ with tabs[2]:
     orr = load_table("T08_odds_ratio")
     che = orr[orr.huong == "che"].copy()
     che["Nhãn"] = che.khia_canh + " (n=" + che.n_feature.astype(str) + ")"
-    base = alt.Chart(che).encode(y=alt.Y("Nhãn:N", sort="-x", title=None))
+    base = alt.Chart(che).encode(y=alt.Y("Nhãn:N", sort=alt.EncodingSortField("OR", order="descending"), title=None, axis=alt.Axis(labelLimit=320)))
     pts = base.mark_point(color=RED, filled=True, size=70).encode(
         x=alt.X("OR:Q", scale=alt.Scale(type="log"), title="Odds ratio (thang log, khoảng tin cậy 95%)"),
         tooltip=["khia_canh", alt.Tooltip("OR:Q", format=".1f"), alt.Tooltip("CI_low:Q", format=".1f"), alt.Tooltip("CI_high:Q", format=".1f"), "n_feature"])
@@ -167,7 +167,7 @@ with tabs[2]:
 
     st.subheader("Dự báo review 1–2 sao: mô hình nào tốt hơn?")
     cm = load_table("T09_so_sanh_mo_hinh")
-    cm["Mô hình"] = ["M0 Tỷ lệ nền", "M1 Chỉ khía cạnh", "M2 Từ khóa TF-IDF", "M3 TF-IDF + khía cạnh"]
+    cm["Mô hình"] = ["M0 Tỷ lệ nền", "M1 Khía cạnh", "M2 TF-IDF", "M3 Kết hợp"]
     c3 = alt.Chart(cm).mark_bar(color=BLUE).encode(
         x=alt.X("Mô hình:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y("PR_AUC:Q", title="PR-AUC (kiểm chứng chéo theo quán)"),
         tooltip=["Mô hình", "AUC", "PR_AUC", "Brier"])
