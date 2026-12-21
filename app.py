@@ -223,9 +223,9 @@ with tabs[5]:
         tooltip=["Nhóm", "Số video", "Lượt xem (trung vị)"])
     with st.container(border=True):
         st.altair_chart(c4, height=300)
-    st.markdown("Chỉ **63/160 video (39%)** thật sự nói về Highlands Coffee. Trong 63 video đó chỉ **1 video** nhắc Gia Nghĩa (vlog đi làm của nhân viên), không có video review của khách.")
+    st.markdown("Chỉ **58/160 video (36%)** thật sự nói về Highlands Coffee. Trong 58 video đó **không video nào** nhắc Gia Nghĩa hay Đắk Nông.")
     t14 = load_table("T14_tiktok_chu_de_HC").rename(columns={"chu_de": "Chủ đề", "so_video": "Số video", "median_luot_xem": "Lượt xem (trung vị)", "median_like": "Like (trung vị)"})
     st.dataframe(t14[["Chủ đề", "Số video", "Lượt xem (trung vị)", "Like (trung vị)"]], hide_index=True)
     st.info("Kết luận đúng chỉ là TikTok không đủ dữ liệu để nói về khách Highlands ở Gia Nghĩa. "
             "Không suy ra “Highlands chưa có mặt trên TikTok ở đây”, vì nhóm chỉ lấy 20 video mỗi từ khóa. "
-            "Việc phân loại video dùng quy tắc từ khóa và đọc tay, chưa có người thứ hai kiểm tra.")
+            "Phân loại sơ bộ bằng quy tắc từ khóa, sau đó một thành viên nhóm gắn lại toàn bộ 160 video (trùng 83% với quy tắc). Mỗi chủ đề chỉ có 4–15 video nên lượt xem chỉ mang tính gợi ý.")

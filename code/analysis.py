@@ -601,7 +601,7 @@ def step_tiktok():
     Buoc 5 - TikTok: phan tich MO TA (khong phai mo hinh du doan).
     Cau hoi: trong 160 video cao duoc bang 8 tu khoa "Highlands + Gia Nghia/Dak Nong", bao nhieu video that su noi ve
     Highlands Coffee, bao nhieu noi ve khu vuc Gia Nghia, va chu de/luot xem khac nhau the nao?
-    Phan loai bang quy tac tu khoa (xem RULES), sau do in danh sach de kiem tra tay.
+    Phan loai so bo bang quy tac tu khoa; nhan cuoi do thanh vien nhom gan lai toan bo (xem ben duoi).
     Output: 04_tables/T13..T14, 03_figures/F08..F09, 01_data/processed/tiktok_classified.csv
     """
     d = pd.read_csv(ROOT / "01_data/raw/tiktok_videos_raw.csv")
@@ -660,6 +660,14 @@ def step_tiktok():
                 94: ("Highlands Coffee", "Khác")}                                                # clip ky niem cong viec, khong ro chu de
     for k, (g, tp) in OVERRIDE.items():
         d.loc[k, ["nhom", "chu_de"]] = [g, tp]
+    # Nhan CUOI: thanh vien nhom (Thanh) doc va gan lai toan bo 160 video (nhom, chu de, co nhac khu vuc).
+    # Phan loai bang quy tac o tren chi la ban so bo, giu lai de doi chieu (cot nhom_quy_tac).
+    th = pd.read_excel(ROOT / "04_tables/Gan_nhan_TikTok_cua_Thanh.xlsx", sheet_name="Video").set_index("idx")
+    d["nhom_quy_tac"] = d.nhom
+    d["nhom"] = th["Nhom (chon)"].reindex(d.index).values
+    d["chu_de"] = th["Chu_de_neu_la_Highlands_Coffee (chon)"].reindex(d.index).fillna("").where(d.nhom.eq("Highlands Coffee"), "").values
+    d["local"] = th["Nhac_Gia_Nghia_hoac_Dak_Nong (1/0)"].reindex(d.index).fillna(0).astype(int).astype(bool).values
+    print("Nhom: trung voi quy tac", int((d.nhom == d.nhom_quy_tac).sum()), "/", len(d))
     d["is_hc"] = d.nhom.eq("Highlands Coffee")
 
     if "-v" in sys.argv:
