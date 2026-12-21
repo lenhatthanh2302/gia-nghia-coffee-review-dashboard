@@ -214,43 +214,28 @@ def analyse(text: str) -> dict:
 
 def step_labels():
     """
-    Buoc 0 - Nhan tay 150 review mau (de danh gia tu dien).
-    Nhan tay 150 review mau (SP=khong gian, ST=thai do nhan vien, SPD=toc do phuc vu, DR=do uong/do an,
-    PR=gia, HY=ve sinh/co so vat chat, PK=do xe, LC=vi tri). +1 khen, -1 che, 0 = lan lon/trung tinh.
+    Buoc 0 - Nhan 150 review mau (dap an de danh gia tu dien).
+    Cot: SP=khong gian, ST=thai do nhan vien, SPD=toc do phuc vu, DR=do uong/do an, PR=gia,
+    HY=ve sinh/co so vat chat, PK=do xe, LC=vi tri. +1 khen, -1 che, 0 = lan lon/trung tinh.
     Quy tac: 'ok/on/phai chang' = +1; 'duoc/tam/binh thuong' = 0; ca +1 va -1 trong cung khia canh = 0.
-    Nguoi gan nhan: Claude (doc tung review) - KHONG phai chuyen gia con nguoi; Thanh nen kiem tra mau.
+    Nguon nhan: bo nhan BAN DAU duoc tao bang cong cu AI (luu o validation_labels_150_AI_ban_dau.csv);
+    thanh vien nhom (Thanh) ra soat toan bo 150 review va sua 8 dong. Nhan CUOI (sau ra soat) nam o cot
+    'Ket qua cua Thanh' trong 04_tables/Gan_nhan_150_review_cua_Thanh.xlsx va duoc ghi ra validation_labels_150.csv.
     """
-    L = {
-    1:"SP+",2:"SP+",3:"ST-",4:"",5:"DR+ SP+",6:"SPD- ST-",7:"",8:"DR+ ST+ SP+",9:"ST- SPD-",10:"SP+",
-    11:"DR+ PR+ ST+",12:"DR+ ST+ SP+ PK+ LC+",13:"ST-",14:"HY- DR0 SP+",15:"DR0 ST-",16:"SP+",17:"SP+",
-    18:"SP+ DR+ PR+",19:"ST-",20:"SPD- ST-",21:"",22:"DR+",23:"DR0 SP0",24:"DR+",25:"SP+ DR0 PR+",26:"",
-    27:"LC+ ST+",28:"ST+ DR+",29:"",30:"DR+ PR+ SP+",31:"SP+",32:"DR0 SP+",33:"",34:"DR+ PR+ SP+",35:"DR+",
-    36:"LC+ PK- DR- PR- SP-",37:"ST-",38:"ST-",39:"DR-",40:"DR+",41:"",42:"",43:"DR+",44:"ST+ DR+",45:"",
-    46:"ST-",47:"SP- DR- PR+",48:"SP+ SPD-",49:"SP+ LC+",50:"ST-",51:"ST- SPD-",52:"SP+ ST-",53:"ST+",54:"DR-",
-    55:"DR+ ST+ SP+",56:"DR+ ST+",57:"DR+ ST+ HY+",58:"SP0",59:"ST-",60:"DR-",61:"DR-",62:"ST+ DR+",
-    63:"SP+ ST+ DR+",64:"ST+",65:"",66:"ST-",67:"SP+ LC+",68:"PR- DR- HY-",69:"PR-",70:"DR+ SP+ ST+",
-    71:"DR+ SP+",72:"DR+ ST-",73:"",74:"ST-",75:"SP+",
-    76:"PR+ DR+",77:"SP0",78:"DR-",79:"DR0",80:"SP+",81:"DR+ SP+",82:"SP+ ST+",83:"SP+",84:"SPD-",
-    85:"DR+ SP+ ST-",86:"SP+",87:"",88:"ST-",89:"SP+",90:"SP+",91:"SP+ DR+ ST+",92:"",93:"DR+",94:"DR+ ST-",
-    95:"SP+ ST+",96:"ST+",97:"DR- LC+",98:"HY-",99:"DR+",100:"ST+",101:"DR+",102:"SP+",103:"DR+ PR+",
-    104:"ST- DR0",105:"PR-",106:"",107:"",108:"SP+ SPD-",109:"SP+",110:"DR+ SP+",111:"SP+ ST+",112:"DR+ ST+",
-    113:"SP+ PR+",114:"SP- DR- PR- HY-",115:"SP+ DR+ ST+ SPD+",116:"DR-",117:"SPD- DR-",118:"SP+",
-    119:"SP0 ST+ DR+",120:"",121:"DR-",122:"",123:"",124:"LC+ SP+",125:"SP+",126:"DR0",127:"PR+ SP+ HY+",
-    128:"",129:"SP+ PR+",130:"SP+ DR+ ST-",131:"DR+ ST-",132:"HY-",133:"ST-",134:"",135:"SP+",136:"ST-",
-    137:"PR+",138:"SP+ SPD+ DR+ PR+",139:"ST-",140:"DR+ ST+",141:"PR- ST-",142:"ST+",143:"SP+",144:"SP+",
-    145:"ST-",146:"SP+",147:"PR- DR+",148:"",149:"LC+",150:"ST-"}
-    A = ["SP","ST","SPD","DR","PR","HY","PK","LC"]
+    A = ["SP", "ST", "SPD", "DR", "PR", "HY", "PK", "LC"]
+    g = pd.read_excel(ROOT / "04_tables/Gan_nhan_150_review_cua_Thanh.xlsx", sheet_name="Gan_nhan")
     rows = []
-    for vid, s in L.items():
-        d = {"vid": vid, **{a: None for a in A}}
-        for tok in s.split():
-            d[tok[:-1] if tok[-1] in "+-" else tok[:-1]] = {"+":1,"-":-1,"0":0}[tok[-1]]
+    for _, r in g.iterrows():
+        d = {"vid": int(r.vid), **{a: None for a in A}}
+        s = r["Kết quả của Thanh"]
+        if isinstance(s, str):
+            for tok in s.split():
+                d[tok[:-1]] = {"+": 1, "-": -1, "0": 0}[tok[-1]]
         rows.append(d)
     out = pd.DataFrame(rows)
     assert len(out) == 150 and out.vid.is_unique
-    root = Path(__file__).resolve().parents[1]
-    out.to_csv(root/"01_data/processed/validation_labels_150.csv", index=False)
-    print((out[A].notna().sum()).to_string()); print(out[A].apply(lambda c:c.value_counts()).fillna(0).astype(int).to_string())
+    out.to_csv(ROOT / "01_data/processed/validation_labels_150.csv", index=False)
+    print(out[A].notna().sum().to_string())
 
 
 def step_clean():
@@ -595,16 +580,16 @@ def step_model():
 
 def step_export_check():
     """
-    Buoc 6 - Xuat 150 nhan de kiem tra tay.
-    Xuat 150 review da gan nhan + du doan tu dien ra Excel de Thanh kiem tra tay.
+    Buoc 6 - Xuat 150 nhan de doi chieu.
+    Xuat 150 review: nhan dap an (sau ra soat) + du doan tu dien, de doi chieu.
     """
     s = pd.read_csv(ROOT/"01_data/processed/validation_sample_150.csv").merge(pd.read_csv(ROOT/"01_data/processed/validation_labels_150.csv"), on="vid")
     pred = pd.DataFrame([analyse(t) for t in s.text]).reindex(columns=ASPECTS)
     f = lambda v: "" if pd.isna(v) else {1: "+", -1: "-", 0: "0"}[int(v)]
     out = pd.DataFrame({"vid": s.vid, "tap": ["dev" if v <= 50 else "test" for v in s.vid], "sao": s.rating, "review": s.text,
-        "nhan_Claude": [" ".join(f"{a}{f(s.loc[i,a])}" for a in ASPECTS if pd.notna(s.loc[i, a])) for i in s.index],
+        "nhan_dap_an": [" ".join(f"{a}{f(s.loc[i,a])}" for a in ASPECTS if pd.notna(s.loc[i, a])) for i in s.index],
         "tu_dien_du_doan": [" ".join(f"{a}{f(pred.loc[i,a])}" for a in ASPECTS if pd.notna(pred.loc[i, a])) for i in s.index]})
-    out["khop"] = (out.nhan_Claude == out.tu_dien_du_doan).map({True: "x", False: ""})
+    out["khop"] = (out.nhan_dap_an == out.tu_dien_du_doan).map({True: "x", False: ""})
     out["Thanh_kiem_tra (dong y/sua)"] = ""
     out.to_excel(ROOT/"04_tables/T12_kiem_tra_nhan_150_review.xlsx", index=False)
     print(out.khop.eq("x").mean().round(3), "ty le khop hoan toan tren 150")

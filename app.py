@@ -204,8 +204,8 @@ with tabs[4]:
     st.dataframe(v, hide_index=True)
     st.warning(
         "**Giới hạn cần biết.**\n"
-        "- Nhãn kiểm chứng do Claude (AI) gắn, chưa có người thứ hai kiểm tra. Đã xuất file để thành viên nhóm soát lại.\n"
-        "- Với 100 review kiểm tra, khoảng tin cậy rộng (ví dụ F1 của giá nằm trong 0,64–0,96).\n"
+        "- Nhãn kiểm chứng khởi tạo bằng AI rồi được một thành viên nhóm rà soát (sửa 8/150 dòng), không phải hai người gắn độc lập.\n"
+        "- Với 100 review kiểm tra, khoảng tin cậy rộng (ví dụ F1 của giá nằm trong 0,70–0,97).\n"
         "- Vệ sinh, tốc độ, chỗ đậu xe và vị trí có quá ít nhãn (chỗ đậu xe không có nhãn nào), chỉ nên xem là mô tả.\n"
         "- Từ điển có sửa thêm dựa trên lỗi quan sát ở review 1–2 sao của toàn bộ dữ liệu, nên mối liên hệ giữa lời chê và số sao có thể hơi cao hơn thực tế.")
     st.subheader("Dữ liệu đã làm sạch thế nào?")
